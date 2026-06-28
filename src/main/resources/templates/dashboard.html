@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
+<head>
+    <title>Dashboard - PolioTrack</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        
+        <div class="page-header">
+            <h1 class="page-title">Dashboard Overview</h1>
+            <div class="text-muted" th:text="${#temporals.format(#temporals.createNow(), 'EEEE, dd MMMM yyyy')}"></div>
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="stat-grid">
+            <div class="card stat-card">
+                <div class="stat-info">
+                    <h3>Total Registered</h3>
+                    <p th:text="${stats.totalChildren}">0</p>
+                </div>
+                <div class="stat-icon"><i data-lucide="users"></i></div>
+            </div>
+            
+            <div class="card stat-card">
+                <div class="stat-info">
+                    <h3>Vaccinated Today</h3>
+                    <p th:text="${stats.vaccinatedToday}">0</p>
+                </div>
+                <div class="stat-icon" style="background-color: #DBEAFE; color: #2563EB;"><i data-lucide="activity"></i></div>
+            </div>
+
+            <div class="card stat-card">
+                <div class="stat-info">
+                    <h3>Pending/Missed</h3>
+                    <p th:text="${stats.pendingVaccinations}">0</p>
+                </div>
+                <div class="stat-icon" style="background-color: #FEF3C7; color: #D97706;"><i data-lucide="alert-circle"></i></div>
+            </div>
+
+            <div class="card stat-card">
+                <div class="stat-info">
+                    <h3>Overall Coverage</h3>
+                    <p th:text="${#numbers.formatDecimal(stats.coveragePercentage, 1, 1)} + '%'">0%</p>
+                </div>
+                <div class="stat-icon" style="background-color: #D1FAE5; color: #059669;"><i data-lucide="pie-chart"></i></div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="chart-grid">
+            <div class="card">
+                <h3 style="margin-top:0; margin-bottom: 1.5rem; font-size: 1.125rem;">Weekly Progress</h3>
+                <div style="height: 300px;">
+                    <canvas id="weeklyChart" 
+                            th:attr="data-labels=${weekLabelsJson}, data-values=${weeklyVaccinationsJson}"></canvas>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3 style="margin-top:0; margin-bottom: 1.5rem; font-size: 1.125rem;">District Coverage Map</h3>
+                <div style="height: 300px;">
+                    <canvas id="coverageChart" 
+                            th:attr="data-labels=${districtNamesJson}, 
+                                     data-coverage=${districtCoverageJson},
+                                     data-vaccinated=${districtVaccinatedJson},
+                                     data-totals=${districtTotalsJson}"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>

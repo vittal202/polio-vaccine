@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
+<head>
+    <title th:text="${isEdit ? 'Edit Worker' : 'Add Worker'} + ' - PolioTrack'"></title>
+</head>
+<body>
+    <div layout:fragment="content">
+
+        <div class="page-header">
+            <div>
+                <div style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 0.25rem;">
+                    <a th:href="@{/field-workers}" style="color: var(--text-muted); text-decoration: none;">Field Workers</a>
+                    &rsaquo; <span th:text="${isEdit ? 'Edit Worker' : 'New Worker'}"></span>
+                </div>
+                <h1 class="page-title" style="margin:0;" th:text="${isEdit ? 'Edit Field Worker' : 'Register Field Worker'}"></h1>
+            </div>
+            <a th:href="@{/field-workers}" class="btn btn-outline">
+                <i data-lucide="arrow-left"></i> Back
+            </a>
+        </div>
+
+        <div class="card" style="max-width: 640px;">
+            <form th:action="@{/field-workers/save}" th:object="${workerForm}" method="post">
+                <input type="hidden" th:field="*{id}" />
+
+                <div class="form-grid mb-4">
+
+                    <!-- Full Name -->
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>Full Name <span style="color:var(--danger)">*</span></label>
+                        <input type="text" th:field="*{fullName}" class="form-control"
+                               placeholder="e.g. Aisha Khan">
+                        <div class="error-text" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="form-group">
+                        <label>Phone Number <span style="color:var(--danger)">*</span></label>
+                        <input type="text" th:field="*{phone}" class="form-control"
+                               placeholder="e.g. 9876543210">
+                        <div class="error-text" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select th:field="*{status}" class="form-control">
+                            <option th:each="s : ${workerStatuses}" th:value="${s}" th:text="${s}"></option>
+                        </select>
+                    </div>
+
+                    <!-- Assigned Area -->
+                    <div class="form-group">
+                        <label>Assigned Area / Village <span style="color:var(--danger)">*</span></label>
+                        <input type="text" th:field="*{assignedArea}" class="form-control"
+                               placeholder="e.g. Village Alpha">
+                        <div class="error-text" th:if="${#fields.hasErrors('assignedArea')}" th:errors="*{assignedArea}"></div>
+                    </div>
+
+                    <!-- District -->
+                    <div class="form-group">
+                        <label>District <span style="color:var(--danger)">*</span></label>
+                        <input type="text" th:field="*{district}" class="form-control"
+                               placeholder="e.g. Central">
+                        <div class="error-text" th:if="${#fields.hasErrors('district')}" th:errors="*{district}"></div>
+                    </div>
+
+                </div>
+
+                <!-- Info note -->
+                <div style="background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 6px; padding: 0.75rem 1rem; margin-bottom: 1.5rem; font-size: 0.875rem; color: #166534;">
+                    <i data-lucide="info" style="width:16px;height:16px;display:inline;vertical-align:middle;margin-right:0.4rem;"></i>
+                    A Worker ID and avatar initials will be auto-generated from the name on save.
+                </div>
+
+                <div class="flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i data-lucide="save"></i>
+                        <span th:text="${isEdit ? 'Update Worker' : 'Register Worker'}"></span>
+                    </button>
+                    <a th:href="@{/field-workers}" class="btn btn-outline">Cancel</a>
+                </div>
+
+            </form>
+        </div>
+
+    </div>
+</body>
+</html>

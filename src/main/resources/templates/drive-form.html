@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
+<head>
+    <title th:text="${isEdit ? 'Edit Drive' : 'Schedule Drive'} + ' - PolioTrack'"></title>
+</head>
+<body>
+    <div layout:fragment="content">
+
+        <div class="page-header">
+            <div>
+                <div style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 0.25rem;">
+                    <a th:href="@{/vaccination}" style="color: var(--text-muted); text-decoration: none;">Vaccination</a>
+                    &rsaquo; <span th:text="${isEdit ? 'Edit Drive' : 'New Drive'}"></span>
+                </div>
+                <h1 class="page-title" style="margin:0;" th:text="${isEdit ? 'Edit Drive' : 'Schedule New Drive'}"></h1>
+            </div>
+            <a th:href="@{/vaccination}" class="btn btn-outline">
+                <i data-lucide="arrow-left"></i> Back
+            </a>
+        </div>
+
+        <div class="card" style="max-width: 760px;">
+            <form th:action="@{/vaccination/drives/save}" th:object="${driveForm}" method="post">
+                <input type="hidden" th:field="*{id}" />
+
+                <div class="form-grid mb-4">
+
+                    <!-- Drive Name -->
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>Drive Name <span style="color:var(--danger)">*</span></label>
+                        <input type="text" th:field="*{driveName}" class="form-control"
+                               placeholder="e.g. Polio Ravivar Drive – Aug 2026">
+                        <div class="error-text" th:if="${#fields.hasErrors('driveName')}" th:errors="*{driveName}"></div>
+                    </div>
+
+                    <!-- Drive Date -->
+                    <div class="form-group">
+                        <label>Drive Date <span style="color:var(--danger)">*</span></label>
+                        <input type="date" th:field="*{driveDate}" class="form-control">
+                        <div class="error-text" th:if="${#fields.hasErrors('driveDate')}" th:errors="*{driveDate}"></div>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select th:field="*{status}" class="form-control">
+                            <option th:each="s : ${driveStatuses}" th:value="${s}" th:text="${s}"></option>
+                        </select>
+                    </div>
+
+                    <!-- Location -->
+                    <div class="form-group">
+                        <label>Location / Venue <span style="color:var(--danger)">*</span></label>
+                        <input type="text" th:field="*{location}" class="form-control"
+                               placeholder="e.g. Primary Health Center">
+                        <div class="error-text" th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></div>
+                    </div>
+
+                    <!-- Village -->
+                    <div class="form-group">
+                        <label>Village <span style="color:var(--danger)">*</span></label>
+                        <input type="text" th:field="*{village}" class="form-control"
+                               placeholder="e.g. Village Alpha">
+                        <div class="error-text" th:if="${#fields.hasErrors('village')}" th:errors="*{village}"></div>
+                    </div>
+
+                    <!-- District -->
+                    <div class="form-group">
+                        <label>District <span style="color:var(--danger)">*</span></label>
+                        <input type="text" th:field="*{district}" class="form-control"
+                               placeholder="e.g. Central">
+                        <div class="error-text" th:if="${#fields.hasErrors('district')}" th:errors="*{district}"></div>
+                    </div>
+
+                    <!-- Target Children -->
+                    <div class="form-group">
+                        <label>Target Children <span style="color:var(--danger)">*</span></label>
+                        <input type="number" min="1" th:field="*{targetChildren}" class="form-control"
+                               placeholder="e.g. 50">
+                        <div class="error-text" th:if="${#fields.hasErrors('targetChildren')}" th:errors="*{targetChildren}"></div>
+                    </div>
+
+                    <!-- Assigned Worker -->
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>Assigned Field Worker</label>
+                        <select th:field="*{assignedWorkerId}" class="form-control">
+                            <option value="">-- Select Worker --</option>
+                            <option th:each="w : ${workers}"
+                                    th:value="${w.id}"
+                                    th:text="${w.fullName + ' (' + w.assignedArea + ')'}"></option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <!-- Buttons -->
+                <div class="flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i data-lucide="save"></i>
+                        <span th:text="${isEdit ? 'Update Drive' : 'Schedule Drive'}"></span>
+                    </button>
+                    <a th:href="@{/vaccination}" class="btn btn-outline">Cancel</a>
+                </div>
+
+            </form>
+        </div>
+
+    </div>
+</body>
+</html>

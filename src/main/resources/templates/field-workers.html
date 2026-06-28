@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
+<head>
+    <title>Field Workers &amp; Reports - PolioTrack</title>
+</head>
+<body>
+    <div layout:fragment="content">
+
+        <div class="page-header">
+            <h1 class="page-title">Field Workers &amp; Reports</h1>
+            <a th:href="@{/field-workers/new}" class="btn btn-primary">
+                <i data-lucide="plus"></i> Add Worker
+            </a>
+        </div>
+
+        <div class="grid" style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem;">
+
+            <!-- Field Workers List -->
+            <div class="card" style="height: calc(100vh - 180px); display: flex; flex-direction: column;">
+                <div class="flex justify-between items-center" style="margin-bottom: 1.5rem;">
+                    <h3 style="margin: 0;">Active Workers</h3>
+                    <span style="font-size: 0.875rem; color: var(--text-muted);" th:text="${workers.size() + ' total'}"></span>
+                </div>
+                <div style="overflow-y: auto; flex: 1; padding-right: 0.5rem;">
+
+                    <div th:each="worker : ${workers}"
+                         style="display: flex; align-items: center; gap: 1rem; padding: 1rem; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 1rem;">
+                        <div class="avatar" style="width: 48px; height: 48px; flex-shrink: 0;"
+                             th:text="${worker.avatarInitials}"></div>
+                        <div style="flex: 1; min-width: 0;">
+                            <div style="font-weight: 600;" th:text="${worker.fullName}"></div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);"
+                                 th:text="${worker.assignedArea + ', ' + worker.district}"></div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);"
+                                 th:text="${worker.workerId}"></div>
+                        </div>
+                        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.4rem; flex-shrink: 0;">
+                            <span class="badge"
+                                  th:classappend="${worker.status.name().toLowerCase()}"
+                                  th:text="${worker.status}"></span>
+                            <div style="font-size: 0.75rem; font-weight: 600; color: var(--primary);"
+                                 th:text="${worker.getVaccinatedCount() + ' vaccinated'}"></div>
+                            <div class="flex gap-2">
+                                <a th:href="@{'/field-workers/' + ${worker.id} + '/edit'}"
+                                   class="btn btn-outline" style="padding: 0.15rem 0.45rem; font-size: 0.7rem;">
+                                    <i data-lucide="edit-2" style="width:13px;height:13px;"></i>
+                                </a>
+                                <form th:action="@{'/field-workers/' + ${worker.id} + '/delete'}" method="post"
+                                      style="display:inline;"
+                                      onsubmit="return confirm('Remove this worker?');">
+                                    <button type="submit" class="btn btn-outline"
+                                            style="padding: 0.15rem 0.45rem; font-size: 0.7rem; color: var(--danger);">
+                                        <i data-lucide="trash-2" style="width:13px;height:13px;"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${workers.empty}"
+                         style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                        <i data-lucide="users" style="width:40px;height:40px;margin-bottom:0.75rem;"></i>
+                        <p>No workers registered yet.</p>
+                        <a th:href="@{/field-workers/new}" class="btn btn-primary" style="display:inline-flex;">
+                            <i data-lucide="plus"></i> Add First Worker
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Reports -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+
+                <div class="card">
+                    <h3 style="margin-top:0; margin-bottom: 1.5rem;">Village Coverage Analysis</h3>
+                    <div style="height: 300px;">
+                        <canvas id="reportsChart"
+                                th:attr="data-labels=${villageNamesJson},
+                                         data-vaccinated=${vaccinatedJson},
+                                         data-unvaccinated=${unvaccinatedJson}"></canvas>
+                    </div>
+                </div>
+
+
+
+            </div>
+
+        </div>
+
+    </div>
+</body>
+</html>

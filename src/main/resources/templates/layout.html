@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PolioTrack - Vaccine Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        /* Notification dropdown */
+        .notif-wrapper { position: relative; }
+
+        .notif-btn {
+            position: relative;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            color: var(--text-main);
+            transition: background 0.15s;
+        }
+        .notif-btn:hover { background: var(--bg-main); }
+
+        .notif-badge {
+            position: absolute;
+            top: 4px; right: 4px;
+            width: 8px; height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .notif-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 320px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+            z-index: 999;
+            overflow: hidden;
+        }
+        .notif-dropdown.open { display: block; }
+
+        .notif-header {
+            padding: 1rem 1.25rem 0.75rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .notif-header h4 { margin: 0; font-size: 0.9rem; }
+
+        .notif-item {
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-start;
+            padding: 0.9rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.15s;
+        }
+        .notif-item:last-child { border-bottom: none; }
+        .notif-item:hover { background: var(--bg-main); }
+
+        .notif-icon {
+            width: 34px; height: 34px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .notif-icon.green { background: #D1FAE5; color: #059669; }
+        .notif-icon.amber { background: #FEF3C7; color: #D97706; }
+        .notif-icon.blue  { background: #DBEAFE; color: #2563EB; }
+        .notif-icon.red   { background: #FEE2E2; color: #DC2626; }
+
+        .notif-text { font-size: 0.8rem; color: var(--text-main); line-height: 1.4; }
+        .notif-time { font-size: 0.7rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+        .notif-footer {
+            padding: 0.75rem 1.25rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--secondary);
+            font-weight: 500;
+            cursor: pointer;
+            border-top: 1px solid var(--border);
+        }
+        .notif-footer:hover { background: var(--bg-main); }
+
+        /* Global Search form */
+        .search-bar { cursor: text; }
+        .search-bar input { cursor: text; }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <i data-lucide="shield-check"></i>
+            PolioTrack
+        </div>
+        <ul class="nav-menu">
+            <li>
+                <a th:href="@{/}" class="nav-item" th:classappend="${activePage == 'dashboard'} ? 'active' : ''">
+                    <i data-lucide="layout-dashboard"></i> Dashboard
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/children}" class="nav-item" th:classappend="${activePage == 'children'} ? 'active' : ''">
+                    <i data-lucide="users"></i> Children
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/vaccination}" class="nav-item" th:classappend="${activePage == 'vaccination'} ? 'active' : ''">
+                    <i data-lucide="syringe"></i> Vaccination
+                </a>
+            </li>
+            <li>
+                <a th:href="@{/field-workers}" class="nav-item" th:classappend="${activePage == 'fieldworkers'} ? 'active' : ''">
+                    <i data-lucide="contact"></i> Field Workers
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+        <!-- Top Navbar -->
+        <header class="navbar">
+
+            <!-- Global Search — submits to /children?search=... -->
+            <form th:action="@{/children}" method="get" class="search-bar" id="globalSearchForm"
+                  style="display:flex; align-items:center; gap:0.5rem;">
+                <i data-lucide="search" style="color: var(--text-muted); width: 18px; height: 18px; flex-shrink:0;"></i>
+                <input type="text" name="search" id="globalSearchInput"
+                       placeholder="Search child name, village..."
+                       autocomplete="off"
+                       style="border:none; background:transparent; outline:none; width:100%; font-family:inherit; font-size:0.875rem;">
+            </form>
+
+            <div class="nav-actions">
+                <!-- Notification Bell -->
+                <div class="notif-wrapper">
+                    <button class="notif-btn" id="notifBtn" aria-label="Notifications">
+                        <i data-lucide="bell" style="width:20px;height:20px;"></i>
+                        <span class="notif-badge" id="notifBadge"></span>
+                    </button>
+
+                    <div class="notif-dropdown" id="notifDropdown">
+                        <div class="notif-header">
+                            <h4>Notifications</h4>
+                            <span style="font-size:0.75rem; color:var(--text-muted); cursor:pointer;"
+                                  onclick="clearNotifications()">Mark all read</span>
+                        </div>
+
+                        <div class="notif-item">
+                            <div class="notif-icon amber">
+                                <i data-lucide="alert-circle" style="width:16px;height:16px;"></i>
+                            </div>
+                            <div>
+                                <div class="notif-text"><strong>3 children</strong> have missed their scheduled dose this week.</div>
+                                <div class="notif-time">Today, 06:00 AM</div>
+                            </div>
+                        </div>
+
+                        <div class="notif-item">
+                            <div class="notif-icon green">
+                                <i data-lucide="check-circle" style="width:16px;height:16px;"></i>
+                            </div>
+                            <div>
+                                <div class="notif-text">Drive <strong>"Upcoming Drive Aug 2026"</strong> is scheduled in 58 days.</div>
+                                <div class="notif-time">Today, 08:00 AM</div>
+                            </div>
+                        </div>
+
+                        <div class="notif-item">
+                            <div class="notif-icon blue">
+                                <i data-lucide="user-plus" style="width:16px;height:16px;"></i>
+                            </div>
+                            <div>
+                                <div class="notif-text">New child <strong>Rohan Kumar</strong> registered in Village Beta.</div>
+                                <div class="notif-time">Yesterday</div>
+                            </div>
+                        </div>
+
+                        <div class="notif-item">
+                            <div class="notif-icon red">
+                                <i data-lucide="map-pin-off" style="width:16px;height:16px;"></i>
+                            </div>
+                            <div>
+                                <div class="notif-text"><strong>Village Beta &amp; Gamma</strong> are below 50% coverage — action required.</div>
+                                <div class="notif-time">2 days ago</div>
+                            </div>
+                        </div>
+
+                        <div class="notif-footer" onclick="window.location='/field-workers'">
+                            View Full Report →
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <main class="content">
+            <div th:if="${successMsg}" class="alert alert-success" th:text="${successMsg}"></div>
+            <div layout:fragment="content">
+                <!-- Page Content goes here -->
+            </div>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // ── Notification Bell Toggle ──
+        const notifBtn      = document.getElementById('notifBtn');
+        const notifDropdown = document.getElementById('notifDropdown');
+        const notifBadge    = document.getElementById('notifBadge');
+
+        notifBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            notifDropdown.classList.toggle('open');
+        });
+
+        // Close when clicking elsewhere
+        document.addEventListener('click', () => {
+            notifDropdown.classList.remove('open');
+        });
+
+        notifDropdown.addEventListener('click', (e) => e.stopPropagation());
+
+        function clearNotifications() {
+            notifBadge.style.display = 'none';
+            notifDropdown.querySelectorAll('.notif-item').forEach(el => {
+                el.style.opacity = '0.45';
+            });
+        }
+
+        // ── Global Search: submit on Enter ──
+        document.getElementById('globalSearchInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('globalSearchForm').submit();
+            }
+        });
+
+        // Click on search bar focuses input
+        document.querySelector('.search-bar').addEventListener('click', function() {
+            document.getElementById('globalSearchInput').focus();
+        });
+    </script>
+
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>
